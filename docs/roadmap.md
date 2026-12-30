@@ -7,9 +7,12 @@
 - [x] Farm CRUD with owner scoping
 - [x] Crop catalogue and crop-cycle endpoints
 - [x] PostgreSQL Docker Compose setup
-- [ ] Alembic migration baseline and seed catalogue
-- [ ] Automated API and security tests
+- [x] Alembic initial schema migration
+- [x] Bilingual starter crop catalogue seed
+- [x] Automated API smoke, auth and ownership tests
+- [x] GitHub Actions lint/test workflow
 - [ ] Frontend farmer dashboard
+- [ ] Run CI against the branch and resolve any environment-specific failures
 
 ## Phase 2 — Knowledge and assistant
 - [ ] Curated ICAR / KVK / state agriculture knowledge ingestion
