@@ -1,6 +1,6 @@
 # FarmerMitra AI
 
-A farmer-first operations platform for India. Phase 1 delivers secure farmer accounts, farm records, crop cycles and the backend foundation for later advisory, weather, market and AI-agent capabilities.
+A farmer-first operations platform for India. Phase 1 delivers secure farmer accounts, farm records, crop cycles and a bilingual farmer dashboard.
 
 ## Phase 1 features
 
@@ -9,23 +9,24 @@ A farmer-first operations platform for India. Phase 1 delivers secure farmer acc
 - Farm create, read, update and delete
 - Crop catalogue and crop-cycle tracking
 - PostgreSQL persistence with SQLAlchemy 2 and Alembic
-- Farmer-owned data scoped to the authenticated account
+- Argon2 password hashing and farmer-owned data isolation
+- Hindi/English responsive React + TypeScript dashboard
 - Docker Compose development environment
-- API documentation at `/docs`
-- Automated tests and GitHub Actions CI
+- Automated backend tests and GitHub Actions CI
 
 ## Quick start with Docker
 
 1. Copy `.env.example` to `.env`.
 2. Replace `JWT_SECRET_KEY` with a long random secret.
 3. Run `docker compose up --build`.
-4. Open `http://localhost:8000/docs`.
+4. Open the farmer dashboard at `http://localhost:5173`.
+5. Open API documentation at `http://localhost:8000/docs`.
 
-The API container waits for PostgreSQL, applies Alembic migrations, seeds the crop catalogue, then starts FastAPI.
+The API container waits for PostgreSQL, applies Alembic migrations, seeds the starter crop catalogue and starts FastAPI. The web container installs frontend dependencies and starts Vite.
 
-## Local development
+## Local backend development
 
-Use Python 3.11 or 3.12 and PostgreSQL (or SQLite for local tests).
+Use Python 3.11 or 3.12 and PostgreSQL (or SQLite for isolated tests).
 
 ```bash
 python -m venv .venv
@@ -40,11 +41,22 @@ uvicorn app.main:app --reload --app-dir backend
 
 On Windows PowerShell, copy the environment file with `Copy-Item .env.example .env`.
 
-Run checks:
+## Local frontend development
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Set `VITE_API_URL` if the API is not running at `http://localhost:8000/api/v1`.
+
+## Checks
 
 ```bash
 ruff check backend
 pytest -q
+cd frontend && npm run build
 ```
 
 ## API routes
@@ -61,21 +73,15 @@ pytest -q
 
 All farm and crop-cycle endpoints require a bearer token. A farm belonging to another user is returned as 404 to avoid disclosing its existence.
 
-## Architecture
+## Architecture and safety
 
-The backend is a modular monolith: FastAPI, SQLAlchemy and PostgreSQL. AI agents planned for Phase 2 will call allow-listed application services and will not receive unrestricted database access.
+The backend is a modular monolith: FastAPI, SQLAlchemy and PostgreSQL. Future AI agents will call allow-listed application services, never unrestricted database access.
 
-See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/roadmap.md).
-
-## Safety and production notes
-
-- The development database credentials in Compose are for local use only.
+- Development database credentials in Compose are local-only.
 - Set a unique, high-entropy JWT secret before deployment.
 - Production requires TLS, managed secrets, rate limiting, backups and monitoring.
 - Agricultural advice must be grounded in reviewed ICAR/KVK/state sources.
-- Do not invent weather observations or mandi prices.
+- Never invent weather observations or mandi prices.
 - Do not provide unsupported pesticide/fertilizer dosages; escalate uncertain or high-risk cases.
 
-## Current status
-
-Phase 1 backend foundation is implemented on `feat/phase-1-foundation`. Run the CI workflow and review the pull request before merging. The farmer-facing web dashboard and Phase 2 AI assistant are not included yet.
+See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/roadmap.md).
