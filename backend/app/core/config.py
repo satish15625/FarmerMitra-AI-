@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +16,15 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
     cors_origins: str = "http://localhost:5173"
+
+    @model_validator(mode="after")
+    def validate_production_secret(self):
+        if self.app_env == "production" and (
+            self.jwt_secret_key == "unsafe-development-secret-change-me"
+            or len(self.jwt_secret_key) < 32
+        ):
+            raise ValueError("Production requires a JWT_SECRET_KEY of at least 32 characters")
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:
