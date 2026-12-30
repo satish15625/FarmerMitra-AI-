@@ -3,13 +3,17 @@
 ## Phase 1 — Core farmer operations
 - [x] FastAPI foundation and health endpoint
 - [x] Registration and login with JWT
+- [x] Argon2 password hashing
 - [x] Farmer profile endpoints
 - [x] Farm CRUD with owner scoping
 - [x] Crop catalogue and crop-cycle endpoints
 - [x] PostgreSQL Docker Compose setup
-- [ ] Alembic migration baseline and seed catalogue
-- [ ] Automated API and security tests
-- [ ] Frontend farmer dashboard
+- [x] Alembic initial schema migration
+- [x] Bilingual starter crop catalogue seed
+- [x] Responsive Hindi/English React dashboard
+- [x] Automated API, authentication and ownership tests
+- [x] GitHub Actions backend CI
+- [ ] Confirm CI green and review before merging
 
 ## Phase 2 — Knowledge and assistant
 - [ ] Curated ICAR / KVK / state agriculture knowledge ingestion
