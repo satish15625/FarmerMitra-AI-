@@ -5,15 +5,15 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
-    phone: str = Field(min_length=10, max_length=20)
+    phone: str = Field(pattern=r"^\+?[0-9]{10,15}$")
     password: str = Field(min_length=8, max_length=128)
     email: EmailStr | None = None
     preferred_language: str = Field(default="hi", pattern="^(hi|en)$")
 
 
 class LoginRequest(BaseModel):
-    phone: str = Field(min_length=10, max_length=20)
-    password: str
+    phone: str = Field(pattern=r"^\+?[0-9]{10,15}$")
+    password: str = Field(min_length=1, max_length=128)
 
 
 class UserResponse(BaseModel):
