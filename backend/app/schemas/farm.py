@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -7,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class FarmCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     area: float = Field(gt=0)
-    area_unit: str = Field(default="acre", pattern="^(acre|hectare|bigha)$")
+    area_unit: Literal["acre", "hectare", "bigha"] = "acre"
     soil_type: str | None = None
     irrigation_source: str | None = None
     village: str | None = None
@@ -19,7 +20,7 @@ class FarmCreate(BaseModel):
 class FarmUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     area: float | None = Field(default=None, gt=0)
-    area_unit: str | None = Field(default=None, pattern="^(acre|hectare|bigha)$")
+    area_unit: Literal["acre", "hectare", "bigha"] | None = None
     soil_type: str | None = None
     irrigation_source: str | None = None
     village: str | None = None
@@ -57,7 +58,7 @@ class CropCycleCreate(BaseModel):
     season: str = Field(min_length=2, max_length=40)
     sowing_date: datetime | None = None
     expected_harvest_date: datetime | None = None
-    status: str = "planned"
+    status: Literal["planned", "active", "completed", "cancelled"] = "planned"
     notes: str | None = None
 
 
