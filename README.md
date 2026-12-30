@@ -1,74 +1,87 @@
 # FarmerMitra AI
 
-A farmer-first operations platform for India. The initial release focuses on secure farmer accounts, farm and crop-cycle records, and a clean API foundation for future advisory, weather, market and AI-agent capabilities.
+A farmer-first operations platform for India. Phase 1 delivers secure farmer accounts, farm records, crop cycles and a bilingual farmer dashboard.
 
-## Phase 1 scope
+## Phase 1 features
 
-- Farmer registration and login with JWT access tokens
-- Farmer profile and farm CRUD
+- Farmer registration and login using JWT access tokens
+- Farmer profile read/update
+- Farm create, read, update and delete
 - Crop catalogue and crop-cycle tracking
 - PostgreSQL persistence with SQLAlchemy 2 and Alembic
-- Ownership checks on farmer-owned resources
+- Argon2 password hashing and farmer-owned data isolation
+- Hindi/English responsive React + TypeScript dashboard
 - Docker Compose development environment
-- API documentation at `/docs`
+- Automated backend tests and GitHub Actions CI
 
-## Architecture
+## Quick start with Docker
 
-```text
-React / PWA (planned)
-       |
-       v
-FastAPI REST API  ---> JWT authentication
-       |
-       +-----------> Service / repository layer
-       |
-       +-----------> PostgreSQL
-       |
-       +-----------> LangGraph + RAG (Phase 2, planned)
-```
+1. Copy `.env.example` to `.env`.
+2. Replace `JWT_SECRET_KEY` with a long random secret.
+3. Run `docker compose up --build`.
+4. Open the farmer dashboard at `http://localhost:5173`.
+5. Open API documentation at `http://localhost:8000/docs`.
 
-The backend is a modular monolith. AI agents will call narrowly scoped application services; they will never receive unrestricted database access.
+The API container waits for PostgreSQL, applies Alembic migrations, seeds the starter crop catalogue and starts FastAPI. The web container installs frontend dependencies and starts Vite.
 
-## Quick start
+## Local backend development
 
-1. Copy `.env.example` to `.env` and set a strong `JWT_SECRET_KEY`.
-2. Run `docker compose up --build`.
-3. Open `http://localhost:8000/docs`.
-
-For local development without Docker:
+Use Python 3.11 or 3.12 and PostgreSQL (or SQLite for isolated tests).
 
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
+cp .env.example .env
+alembic upgrade head
+python -m app.scripts.seed_crops
 uvicorn app.main:app --reload --app-dir backend
 ```
 
-Set `DATABASE_URL` to a PostgreSQL database before starting the API. For local quick experiments, SQLite can be used by setting a SQLite URL, but PostgreSQL is the supported deployment database.
+On Windows PowerShell, copy the environment file with `Copy-Item .env.example .env`.
+
+## Local frontend development
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Set `VITE_API_URL` if the API is not running at `http://localhost:8000/api/v1`.
+
+## Checks
+
+```bash
+ruff check backend
+pytest -q
+cd frontend && npm run build
+```
 
 ## API routes
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
-- `GET/PATCH /api/v1/farmers/me`
-- `GET/POST /api/v1/farms`
-- `GET/PATCH/DELETE /api/v1/farms/{farm_id}`
-- `GET /api/v1/crops`
-- `GET/POST /api/v1/farms/{farm_id}/crop-cycles`
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Create farmer account |
+| POST | `/api/v1/auth/login` | Obtain access token |
+| GET/PATCH | `/api/v1/farmers/me` | Read/update farmer profile |
+| GET/POST | `/api/v1/farms` | List/create farms |
+| GET/PATCH/DELETE | `/api/v1/farms/{farm_id}` | Read/update/delete owned farm |
+| GET | `/api/v1/crops` | List crop catalogue |
+| GET/POST | `/api/v1/farms/{farm_id}/crop-cycles` | List/create crop cycles |
 
-## Project structure
+All farm and crop-cycle endpoints require a bearer token. A farm belonging to another user is returned as 404 to avoid disclosing its existence.
+
+## Architecture and safety
+
+The backend is a modular monolith: FastAPI, SQLAlchemy and PostgreSQL. Future AI agents will call allow-listed application services, never unrestricted database access.
+
+- Development database credentials in Compose are local-only.
+- Set a unique, high-entropy JWT secret before deployment.
+- Production requires TLS, managed secrets, rate limiting, backups and monitoring.
+- Agricultural advice must be grounded in reviewed ICAR/KVK/state sources.
+- Never invent weather observations or mandi prices.
+- Do not provide unsupported pesticide/fertilizer dosages; escalate uncertain or high-risk cases.
 
 See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/roadmap.md).
-
-## Safety principles
-
-- Advisory answers must be grounded in reviewed agricultural sources.
-- The system must not invent weather observations or mandi prices.
-- Pesticide and fertilizer advice must not provide unsupported dosages.
-- Low-confidence or high-risk cases should be escalated to a qualified local expert.
-- Farmer records are scoped to the authenticated account.
-
-## Status
-
-Phase 1 foundation is under active development. AI advisory, RAG ingestion, weather/market integrations, notifications and multilingual voice are planned phases, not yet production features.
